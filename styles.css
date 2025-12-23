@@ -1,0 +1,939 @@
+/* ============================================
+   STARBOUND — Celestial Birth Sky Visualizer
+   A cosmic experience for discovering your sky
+   ============================================ */
+
+:root {
+    /* Deep cosmic palette */
+    --void-black: #0a0a0f;
+    --cosmic-navy: #0d1321;
+    --nebula-purple: #1a1a2e;
+    --stellar-blue: #16213e;
+    --aurora-teal: #0f3460;
+    
+    /* Accent colors */
+    --stardust-gold: #e8d5b7;
+    --nova-amber: #f4a261;
+    --supernova-rose: #e76f51;
+    --celestial-silver: #c9d6df;
+    --moonlight: #f8f9fa;
+    
+    /* Glows */
+    --glow-blue: rgba(100, 149, 237, 0.4);
+    --glow-gold: rgba(232, 213, 183, 0.3);
+    --glow-rose: rgba(231, 111, 81, 0.3);
+    
+    /* Typography */
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Questrial', 'Helvetica Neue', sans-serif;
+    
+    /* Spacing */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 2rem;
+    --space-xl: 4rem;
+    --space-2xl: 8rem;
+    
+    /* Transitions */
+    --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Reset & Base */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-body);
+    background: var(--void-black);
+    color: var(--celestial-silver);
+    min-height: 100vh;
+    overflow: hidden;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+}
+
+/* Background Canvas */
+#starfield {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+/* Cosmic dust overlay */
+.cosmic-dust {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    background: 
+        radial-gradient(ellipse 80% 50% at 20% 30%, rgba(26, 26, 46, 0.4) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 80% 70%, rgba(15, 52, 96, 0.3) 0%, transparent 50%),
+        radial-gradient(ellipse 100% 60% at 50% 100%, rgba(231, 111, 81, 0.08) 0%, transparent 40%);
+}
+
+/* Main App Container */
+#app {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+}
+
+/* Screen Transitions */
+.screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.8s var(--ease-smooth), visibility 0.8s;
+}
+
+.screen.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* ============================================
+   INPUT SCREEN
+   ============================================ */
+
+#input-screen {
+    justify-content: center;
+    align-items: center;
+    padding: var(--space-lg);
+}
+
+.content-wrapper {
+    max-width: 480px;
+    width: 100%;
+}
+
+/* Hero Section */
+.hero {
+    text-align: center;
+    margin-bottom: var(--space-xl);
+}
+
+.logo-mark {
+    font-size: 3rem;
+    color: var(--stardust-gold);
+    margin-bottom: var(--space-md);
+    animation: twinkle 3s ease-in-out infinite;
+    text-shadow: 0 0 30px var(--glow-gold);
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.1); }
+}
+
+.hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    font-weight: 300;
+    color: var(--moonlight);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: var(--space-md);
+}
+
+.tagline {
+    font-size: 1rem;
+    color: var(--celestial-silver);
+    opacity: 0.8;
+    font-style: italic;
+    font-family: var(--font-display);
+}
+
+/* Form Styles */
+.birth-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+.form-group {
+    position: relative;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--stardust-gold);
+    margin-bottom: var(--space-sm);
+}
+
+.form-group input[type="date"],
+.form-group input[type="time"],
+.form-group input[type="text"] {
+    width: 100%;
+    padding: var(--space-md) var(--space-lg);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: var(--moonlight);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    transition: all 0.3s var(--ease-smooth);
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--stardust-gold);
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 0 20px var(--glow-gold);
+}
+
+.form-group input::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+}
+
+/* Date/time input styling for webkit */
+.form-group input[type="date"]::-webkit-calendar-picker-indicator,
+.form-group input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+    cursor: pointer;
+}
+
+.hint {
+    display: block;
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.4);
+    margin-top: var(--space-xs);
+    font-style: italic;
+}
+
+/* Location Suggestions */
+.suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--cosmic-navy);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    margin-top: var(--space-xs);
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 100;
+    display: none;
+}
+
+.suggestions.active {
+    display: block;
+}
+
+.suggestion-item {
+    padding: var(--space-md);
+    cursor: pointer;
+    transition: background 0.2s;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.suggestion-item:hover {
+    background: rgba(232, 213, 183, 0.1);
+}
+
+/* Submit Button */
+.submit-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    width: 100%;
+    padding: var(--space-md) var(--space-lg);
+    margin-top: var(--space-md);
+    background: linear-gradient(135deg, var(--stardust-gold) 0%, var(--nova-amber) 100%);
+    border: none;
+    border-radius: 50px;
+    color: var(--void-black);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.4s var(--ease-smooth);
+    position: relative;
+    overflow: hidden;
+}
+
+.submit-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.5s;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 40px var(--glow-gold);
+}
+
+.submit-btn:hover::before {
+    left: 100%;
+}
+
+.submit-btn .arrow {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.3s var(--ease-bounce);
+}
+
+.submit-btn:hover .arrow {
+    transform: translateX(4px);
+}
+
+/* Input Footer */
+.input-footer {
+    position: fixed;
+    bottom: var(--space-lg);
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+}
+
+.input-footer p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.3);
+    letter-spacing: 0.1em;
+}
+
+/* ============================================
+   SKY VISUALIZATION SCREEN
+   ============================================ */
+
+#sky-screen {
+    background: radial-gradient(ellipse at center, var(--cosmic-navy) 0%, var(--void-black) 100%);
+}
+
+#sky-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+}
+
+#sky-canvas:active {
+    cursor: grabbing;
+}
+
+/* Sky Header */
+.sky-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: var(--space-lg);
+    z-index: 20;
+    background: linear-gradient(to bottom, rgba(10, 10, 15, 0.9) 0%, rgba(10, 10, 15, 0.7) 60%, transparent 100%);
+}
+
+.sky-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-md);
+}
+
+.back-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50px;
+    color: var(--celestial-silver);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.3s var(--ease-smooth);
+}
+
+.back-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.back-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--stardust-gold);
+    color: var(--stardust-gold);
+}
+
+.birth-info {
+    font-size: 0.85rem;
+    color: var(--celestial-silver);
+    opacity: 0.8;
+}
+
+.birth-info .separator {
+    margin: 0 var(--space-sm);
+    opacity: 0.5;
+}
+
+/* Sky Overlay (Compass) */
+.sky-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 15;
+}
+
+.compass {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 80%;
+    height: 80%;
+    max-width: 600px;
+    max-height: 600px;
+    transform: translate(-50%, -50%);
+}
+
+.compass .direction {
+    position: absolute;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: rgba(232, 213, 183, 0.3);
+    letter-spacing: 0.1em;
+}
+
+.compass .north { top: 0; left: 50%; transform: translateX(-50%); }
+.compass .south { bottom: 0; left: 50%; transform: translateX(-50%); }
+.compass .east { right: 0; top: 50%; transform: translateY(-50%); }
+.compass .west { left: 0; top: 50%; transform: translateY(-50%); }
+
+/* Star Info Tooltip */
+.star-info {
+    position: absolute;
+    padding: var(--space-md) var(--space-lg);
+    background: rgba(10, 10, 15, 0.9);
+    border: 1px solid rgba(232, 213, 183, 0.2);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    z-index: 30;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    max-width: 250px;
+}
+
+.star-info.hidden {
+    opacity: 0;
+}
+
+.star-info h3 {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--stardust-gold);
+    margin-bottom: var(--space-xs);
+}
+
+.star-info p {
+    font-size: 0.85rem;
+    color: var(--celestial-silver);
+    opacity: 0.8;
+}
+
+/* Sky Footer */
+.sky-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: var(--space-lg);
+    z-index: 20;
+    background: linear-gradient(to top, rgba(10, 10, 15, 0.9) 0%, rgba(10, 10, 15, 0.6) 50%, transparent 100%);
+}
+
+/* ============================================
+   MOON PHASE BAR (Top Position)
+   ============================================ */
+
+.moon-phase-bar {
+    max-width: 380px;
+    margin: 0 auto;
+}
+
+.moon-phase-track {
+    position: relative;
+    height: 60px;
+    background: linear-gradient(180deg,
+        rgba(10, 10, 20, 0.95) 0%,
+        rgba(15, 15, 30, 0.9) 100%
+    );
+    border-radius: 35px;
+    border: 1px solid rgba(232, 213, 183, 0.08);
+    overflow: visible;
+    box-shadow: 
+        inset 0 2px 15px rgba(0, 0, 0, 0.6),
+        0 4px 30px rgba(0, 0, 0, 0.4);
+}
+
+.moon-phase-glow {
+    position: absolute;
+    top: 50%;
+    width: 120px;
+    height: 120px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, 
+        rgba(255, 250, 230, 0.3) 0%,
+        rgba(232, 213, 183, 0.15) 25%,
+        rgba(232, 213, 183, 0.05) 45%,
+        transparent 65%
+    );
+    pointer-events: none;
+    transition: left 0.6s var(--ease-smooth);
+    z-index: 1;
+}
+
+.moon-phases {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 0 12px;
+}
+
+.moon-icon {
+    font-size: 1.3rem;
+    opacity: 0.2;
+    transition: all 0.4s var(--ease-smooth);
+    filter: grayscale(1) brightness(0.5);
+    cursor: default;
+    position: relative;
+    z-index: 2;
+}
+
+.moon-icon.nearby {
+    opacity: 0.45;
+    filter: grayscale(0.5) brightness(0.8);
+    transform: scale(1.05);
+}
+
+.moon-icon.active {
+    opacity: 0;
+    transform: scale(0.8);
+}
+
+/* Current phase indicator with prominent moon */
+.moon-phase-indicator {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    transition: left 0.6s var(--ease-smooth);
+    z-index: 10;
+    pointer-events: none;
+}
+
+.indicator-moon {
+    font-size: 3rem;
+    display: block;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9))
+            drop-shadow(0 0 20px rgba(255, 250, 230, 0.7))
+            drop-shadow(0 0 40px rgba(232, 213, 183, 0.5))
+            drop-shadow(0 0 60px rgba(232, 213, 183, 0.3));
+    animation: currentMoonGlow 2.5s ease-in-out infinite;
+}
+
+@keyframes currentMoonGlow {
+    0%, 100% {
+        filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9))
+                drop-shadow(0 0 20px rgba(255, 250, 230, 0.7))
+                drop-shadow(0 0 40px rgba(232, 213, 183, 0.5))
+                drop-shadow(0 0 60px rgba(232, 213, 183, 0.3));
+        transform: scale(1);
+    }
+    50% {
+        filter: drop-shadow(0 0 12px rgba(255, 255, 255, 1))
+                drop-shadow(0 0 25px rgba(255, 250, 230, 0.9))
+                drop-shadow(0 0 50px rgba(232, 213, 183, 0.7))
+                drop-shadow(0 0 80px rgba(232, 213, 183, 0.4));
+        transform: scale(1.08);
+    }
+}
+
+.moon-phase-label {
+    text-align: center;
+    margin-top: 10px;
+}
+
+#moon-phase-name {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: var(--stardust-gold);
+    display: block;
+    margin-bottom: 3px;
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 20px rgba(232, 213, 183, 0.3);
+}
+
+.moon-phase-percent {
+    font-size: 0.65rem;
+    color: rgba(255, 255, 255, 0.45);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* Celestial Data Row */
+.celestial-data {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-xl);
+    flex-wrap: wrap;
+}
+
+.data-item {
+    text-align: center;
+}
+
+.data-item .label {
+    display: block;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: rgba(255, 255, 255, 0.4);
+    margin-bottom: var(--space-xs);
+}
+
+.data-item .value {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--stardust-gold);
+}
+
+/* Responsive moon phase bar */
+@media (max-width: 600px) {
+    .moon-phase-bar {
+        max-width: 320px;
+    }
+    
+    .moon-icon {
+        font-size: 1rem;
+    }
+    
+    .indicator-moon {
+        font-size: 2.4rem;
+    }
+    
+    .moon-phase-track {
+        height: 50px;
+    }
+    
+    .sky-header-top {
+        flex-direction: column;
+        gap: var(--space-sm);
+        align-items: flex-start;
+    }
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.screen.active .hero {
+    animation: fadeInUp 0.8s var(--ease-smooth) forwards;
+}
+
+.screen.active .birth-form {
+    animation: fadeInUp 0.8s var(--ease-smooth) 0.2s forwards;
+    opacity: 0;
+    animation-fill-mode: forwards;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+@media (max-width: 768px) {
+    :root {
+        --space-lg: 1.5rem;
+        --space-xl: 3rem;
+    }
+    
+    .sky-header {
+        flex-direction: column;
+        gap: var(--space-md);
+        align-items: flex-start;
+    }
+    
+    .celestial-data {
+        gap: var(--space-lg);
+    }
+    
+    .compass .direction {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero h1 {
+        letter-spacing: 0.1em;
+    }
+    
+    .submit-btn {
+        padding: var(--space-md);
+    }
+    
+    .celestial-data {
+        gap: var(--space-md);
+    }
+    
+    .data-item .value {
+        font-size: 1rem;
+    }
+}
+
+/* ============================================
+   LOADING STATE
+   ============================================ */
+
+.loading {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--void-black);
+    z-index: 1000;
+}
+
+.loading-spinner {
+    width: 60px;
+    height: 60px;
+    border: 2px solid rgba(232, 213, 183, 0.1);
+    border-top-color: var(--stardust-gold);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Clickable data item */
+.data-item.clickable {
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.2s var(--ease-smooth);
+}
+
+.data-item.clickable:hover {
+    transform: translateY(-2px);
+}
+
+.data-item .read-more {
+    display: block;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--stardust-gold);
+    opacity: 0.6;
+    margin-top: 2px;
+}
+
+/* ============================================
+   ASTROLOGICAL READING MODAL
+   ============================================ */
+
+.astro-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(10, 10, 15, 0.95);
+    backdrop-filter: blur(20px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    transition: opacity 0.4s var(--ease-smooth);
+}
+
+.astro-modal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.astro-modal-content {
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: var(--space-xl);
+    position: relative;
+    animation: modalSlideIn 0.5s var(--ease-bounce) forwards;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.astro-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 40px;
+    height: 40px;
+    background: none;
+    border: none;
+    color: var(--celestial-silver);
+    font-size: 1.5rem;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+
+.astro-close:hover {
+    opacity: 1;
+}
+
+.astro-header {
+    text-align: center;
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid rgba(232, 213, 183, 0.1);
+}
+
+.astro-symbol {
+    font-size: 4rem;
+    display: block;
+    margin-bottom: var(--space-md);
+    animation: symbolPulse 3s ease-in-out infinite;
+}
+
+@keyframes symbolPulse {
+    0%, 100% { 
+        transform: scale(1);
+        filter: drop-shadow(0 0 10px var(--glow-gold));
+    }
+    50% { 
+        transform: scale(1.1);
+        filter: drop-shadow(0 0 20px var(--glow-gold));
+    }
+}
+
+.astro-header h2 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 400;
+    color: var(--stardust-gold);
+    letter-spacing: 0.1em;
+    margin-bottom: var(--space-xs);
+}
+
+.astro-dates {
+    font-size: 0.9rem;
+    color: var(--celestial-silver);
+    opacity: 0.7;
+}
+
+.astro-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+.astro-section h3 {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--stardust-gold);
+    margin-bottom: var(--space-sm);
+}
+
+.astro-section p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--celestial-silver);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--void-black);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(232, 213, 183, 0.2);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(232, 213, 183, 0.3);
+}
+

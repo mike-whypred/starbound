@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starbound — Your Birth Sky</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Questrial&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    
+    <div class="cosmic-dust"></div>
+    
+    <main id="app">
+        <!-- Landing / Input Screen -->
+        <section id="input-screen" class="screen active">
+            <div class="content-wrapper">
+                <header class="hero">
+                    <div class="logo-mark">✧</div>
+                    <h1>Starbound</h1>
+                    <p class="tagline">Discover the celestial tapestry that witnessed your first breath</p>
+                </header>
+                
+                <form id="birth-form" class="birth-form">
+                    <div class="form-group">
+                        <label for="birthdate">Date of Birth</label>
+                        <input type="date" id="birthdate" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="birthtime">Time of Birth</label>
+                        <input type="time" id="birthtime" required>
+                        <span class="hint">If unknown, midnight will be used</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location">Birth Location</label>
+                        <input type="text" id="location" placeholder="City, Country" required autocomplete="off">
+                        <div id="location-suggestions" class="suggestions"></div>
+                        <input type="hidden" id="latitude">
+                        <input type="hidden" id="longitude">
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">
+                        <span>Reveal My Sky</span>
+                        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+            
+            <footer class="input-footer">
+                <p>The stars remember</p>
+            </footer>
+        </section>
+        
+        <!-- Sky Visualization Screen -->
+        <section id="sky-screen" class="screen">
+            <div class="sky-header">
+                <div class="sky-header-top">
+                    <button id="back-btn" class="back-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 12H5M12 19l-7-7 7-7"/>
+                        </svg>
+                        <span>New Reading</span>
+                    </button>
+                    <div class="birth-info">
+                        <span id="display-date"></span>
+                        <span class="separator">·</span>
+                        <span id="display-location"></span>
+                    </div>
+                </div>
+                
+                <!-- Moon Phase Bar -->
+                <div class="moon-phase-bar">
+                    <div class="moon-phase-track">
+                        <div class="moon-phase-glow" id="moon-phase-glow"></div>
+                        <div class="moon-phases">
+                            <div class="moon-icon" data-phase="0">🌑</div>
+                            <div class="moon-icon" data-phase="0.125">🌒</div>
+                            <div class="moon-icon" data-phase="0.25">🌓</div>
+                            <div class="moon-icon" data-phase="0.375">🌔</div>
+                            <div class="moon-icon" data-phase="0.5">🌕</div>
+                            <div class="moon-icon" data-phase="0.625">🌖</div>
+                            <div class="moon-icon" data-phase="0.75">🌗</div>
+                            <div class="moon-icon" data-phase="0.875">🌘</div>
+                        </div>
+                        <div class="moon-phase-indicator" id="moon-phase-indicator">
+                            <span class="indicator-moon" id="indicator-moon">🌑</span>
+                        </div>
+                    </div>
+                    <div class="moon-phase-label">
+                        <span id="moon-phase-name">New Moon</span>
+                        <span class="moon-phase-percent" id="moon-phase-percent">0% illuminated</span>
+                    </div>
+                </div>
+            </div>
+            
+            <canvas id="sky-canvas"></canvas>
+            
+            <div class="sky-overlay">
+                <div class="compass">
+                    <span class="direction north">N</span>
+                    <span class="direction east">E</span>
+                    <span class="direction south">S</span>
+                    <span class="direction west">W</span>
+                </div>
+            </div>
+            
+            <div id="star-info" class="star-info hidden">
+                <h3 id="star-name"></h3>
+                <p id="star-constellation"></p>
+                <p id="star-magnitude"></p>
+            </div>
+            
+            <div class="sky-footer">
+                <div class="celestial-data">
+                    <div class="data-item clickable" id="zodiac-trigger">
+                        <span class="label">Sun Sign</span>
+                        <span id="sun-sign" class="value">—</span>
+                        <span class="read-more">tap to read</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="label">Visible Stars</span>
+                        <span id="star-count" class="value">—</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Astrological Reading Modal -->
+            <div id="astro-modal" class="astro-modal hidden">
+                <div class="astro-modal-content">
+                    <button class="astro-close" id="astro-close">&times;</button>
+                    <div class="astro-header">
+                        <span id="astro-symbol" class="astro-symbol"></span>
+                        <h2 id="astro-sign-name"></h2>
+                        <p id="astro-dates" class="astro-dates"></p>
+                    </div>
+                    <div class="astro-body">
+                        <div class="astro-section">
+                            <h3>Element & Modality</h3>
+                            <p id="astro-element"></p>
+                        </div>
+                        <div class="astro-section">
+                            <h3>Core Traits</h3>
+                            <p id="astro-traits"></p>
+                        </div>
+                        <div class="astro-section">
+                            <h3>Your Cosmic Nature</h3>
+                            <p id="astro-description"></p>
+                        </div>
+                        <div class="astro-section">
+                            <h3>Celestial Guidance</h3>
+                            <p id="astro-guidance"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <script src="astronomy.js"></script>
+    <script src="stars-data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+
